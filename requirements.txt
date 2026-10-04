@@ -1,3 +1,6 @@
 scikit-learn
 pandas
 ucimlrepo
+matplotlib
+seaborn
+pandas

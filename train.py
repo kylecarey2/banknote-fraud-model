@@ -5,6 +5,10 @@ from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 from ucimlrepo import fetch_ucirepo
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import os
 
 # fetch dataset from uci repository
 banknotes = fetch_ucirepo(id=267)
@@ -51,6 +55,30 @@ print(f"Recall:      {recall:.4f}")
 print(f"Specificity: {specificity:.4f}")
 print(f"F1 Score:    {f1:.4f}")
 
+# labels containing both confusion matrix category and count
+labels = np.array([[f"TN\n{tn}", f"FP\n{fp}"], [f"FN\n{fn}", f"TP\n{tp}"]])
+
+fig, ax = plt.subplots()
+
+sns.heatmap(
+    cnf_matrix,
+    annot=labels,
+    fmt="",
+    cmap="YlGnBu",
+    xticklabels=["Genuine (0)", "Forged (1)"],
+    yticklabels=["Genuine (0)", "Forged (1)"],
+    ax=ax,
+)
+
+ax.set_title("Confusion Matrix")
+ax.set_xlabel("Predicted Label")
+ax.set_ylabel("Actual Label")
+
+plt.tight_layout()
+
+os.makedirs("output", exist_ok=True)
+plt.savefig("output/confusion_matrix.png", dpi=300, bbox_inches="tight")
+
 # find incorrect predictions
 probabilities = logreg.predict_proba(X_test)[:, 1]
 
@@ -67,7 +95,7 @@ print(incorrect)
 print(f"Intercept: {logreg.intercept_[0]:.4f}")
 
 # compare to baseline of most frequent evaluation
-baseline = DummyClassifier(strategy='most_frequent')
+baseline = DummyClassifier(strategy="most_frequent")
 baseline.fit(X_train, y_train)
 
 y_base = baseline.predict(X_test)
