@@ -1,14 +1,77 @@
+from time import perf_counter
+
+from sklearn import metrics
+from sklearn.dummy import DummyClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
 from ucimlrepo import fetch_ucirepo
 
+# fetch dataset from uci repository
 banknotes = fetch_ucirepo(id=267)
 
+# extract features (X) and results (y)
 X = banknotes.data.features
+y = banknotes.data.targets["class"]
 
-y = banknotes.data.targets
+# split train and testing data, keeping same ratios
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=2, stratify=y
+)
 
-print(X.head())
-print()
-print(y.head())
+# create LogisticRegression and fit the model to training data
+train_start = perf_counter()
+logreg = LogisticRegression()
+logreg.fit(X_train, y_train)
+train_end = perf_counter()
 
-print("\nDataset shape: ", X.shape)
-print("\nClass counts: ", y.value_counts())
+train_time = train_end - train_start
+print(f"Training time: {train_time:.6f}")
+
+# predict using trained model
+y_pred = logreg.predict(X_test)
+
+# calculate metrics and report them
+cnf_matrix = metrics.confusion_matrix(y_test, y_pred)
+tn, fp, fn, tp = cnf_matrix.ravel()
+
+accuracy = metrics.accuracy_score(y_test, y_pred)
+precision = metrics.precision_score(y_test, y_pred)
+recall = metrics.recall_score(y_test, y_pred)
+f1 = metrics.f1_score(y_test, y_pred)
+specificity = tn / (tn + fp)
+
+print(f"TN: {tn}")
+print(f"FP: {fp}")
+print(f"FN: {fn}")
+print(f"TP: {tp}")
+
+print(f"Accuracy:    {accuracy:.4f}")
+print(f"Precision:   {precision:.4f}")
+print(f"Recall:      {recall:.4f}")
+print(f"Specificity: {specificity:.4f}")
+print(f"F1 Score:    {f1:.4f}")
+
+# find incorrect predictions
+probabilities = logreg.predict_proba(X_test)[:, 1]
+
+incorrect = X_test.copy()
+incorrect["actual"] = y_test
+incorrect["predicted"] = y_pred
+incorrect["prob_class1"] = probabilities
+
+incorrect = incorrect[incorrect["actual"] != incorrect["predicted"]]
+
+print("\nMisclassified examples:")
+print(incorrect)
+
+print(f"Intercept: {logreg.intercept_[0]:.4f}")
+
+# compare to baseline of most frequent evaluation
+baseline = DummyClassifier(strategy='most_frequent')
+baseline.fit(X_train, y_train)
+
+y_base = baseline.predict(X_test)
+baseline_accuracy = metrics.accuracy_score(y_test, y_base)
+
+print(f"Baseline accuracy: {baseline_accuracy:.4f}")
+print(f"LogReg   accuracy: {accuracy:.4f}")
