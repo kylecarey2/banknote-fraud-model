@@ -9,13 +9,19 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 import os
+import pickle
+import pandas as pd
 
-# fetch dataset from uci repository
-banknotes = fetch_ucirepo(id=267)
+os.makedirs("output", exist_ok=True)
 
-# extract features (X) and results (y)
-X = banknotes.data.features
-y = banknotes.data.targets["class"]
+try:
+    data = pd.read_csv("data/banknote_authentication.csv")
+except:
+    print("ERROR: missing training data. run download.py to download training data")
+    exit(1)
+
+X = data.drop(columns=["class"])
+y = data["class"]
 
 # split train and testing data, keeping same ratios
 X_train, X_test, y_train, y_test = train_test_split(
@@ -30,6 +36,10 @@ train_end = perf_counter()
 
 train_time = train_end - train_start
 print(f"Training time: {train_time:.6f}")
+
+# save model weights
+with open("output/model.pkl", "wb") as file:
+    pickle.dump(logreg, file)
 
 # predict using trained model
 y_pred = logreg.predict(X_test)
@@ -76,7 +86,6 @@ ax.set_ylabel("Actual Label")
 
 plt.tight_layout()
 
-os.makedirs("output", exist_ok=True)
 plt.savefig("output/confusion_matrix.png", dpi=300, bbox_inches="tight")
 
 # find incorrect predictions
