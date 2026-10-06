@@ -3,4 +3,3 @@ pandas
 ucimlrepo
 matplotlib
 seaborn
-pandas
