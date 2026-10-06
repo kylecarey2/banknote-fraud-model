@@ -112,3 +112,19 @@ baseline_accuracy = metrics.accuracy_score(y_test, y_base)
 
 print(f"Baseline accuracy: {baseline_accuracy:.4f}")
 print(f"LogReg   accuracy: {accuracy:.4f}")
+
+# write some sample (test) data to a csv
+# create a small labeled sample file to test predict.py
+test_data = X_test.copy()
+test_data["class"] = y_test
+
+sample_0 = test_data[test_data["class"] == 0].head(5)
+sample_1 = test_data[test_data["class"] == 1].head(5)
+
+sample = pd.concat([sample_0, sample_1])
+
+# shuffle them so classes aren't grouped together
+sample = sample.sample(frac=1, random_state=2)
+
+os.makedirs("data", exist_ok=True)
+sample.to_csv("data/sample_input.csv", index=False)
