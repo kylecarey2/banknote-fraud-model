@@ -15,7 +15,14 @@ You can find the full report at `report.md`.
 
 ## How to run
 
-First, [create](https://www.w3schools.com/python/python_virtualenv.asp) and activate a Python virtual environment according to your OS and install dependencies
+First, [create](https://www.w3schools.com/python/python_virtualenv.asp) and activate a Python virtual environment according to your OS and install dependencies (for linux):
+
+These commands were tested with Python 3.14. Run them from the extracted project directory using Bash on Linux.
+
+```bash
+python -m venv .venv
+source ./.venv/bin/activate
+```
 
 ```bash
 pip install -r requirements.txt

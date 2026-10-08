@@ -1,5 +1,5 @@
-scikit-learn
-pandas
-ucimlrepo
-matplotlib
-seaborn
+scikit-learn==1.7.2
+pandas==2.3.3
+ucimlrepo==0.0.7
+matplotlib==3.10.9
+seaborn==0.13.2
